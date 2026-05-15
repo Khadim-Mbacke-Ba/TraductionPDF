@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>PDF Translator</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, sans-serif;
+            background: #f5f5f3;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;l
+        }
+        .wrapper { width: 100%; max-width: 400px; }
+        .logo-box {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .logo-icon {
+            width: 48px; height: 48px;
+            background: #e6f1fb;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        .logo-icon i { font-size: 24px; color: #185fa5; }
+        .logo-box h1 { font-size: 22px; font-weight: 500; color: #1a1a1a; margin-bottom: 4px; }
+        .logo-box p  { font-size: 14px; color: #666; }
+        .card {
+            background: #fff;
+            border: 0.5px solid rgba(0,0,0,0.12);
+            border-radius: 12px;
+            padding: 2rem;
+        }
+        .error-box {
+            background: #fcebeb;
+            border: 0.5px solid #f09595;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 1.25rem;
+            font-size: 13px;
+            color: #a32d2d;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .field { margin-bottom: 1.25rem; }
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 6px;
+        }
+        .field label i { font-size: 14px; vertical-align: -2px; margin-right: 4px; }
+        .field input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            border: 0.5px solid rgba(0,0,0,0.2);
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .field input:focus { border-color: #378add; box-shadow: 0 0 0 3px rgba(55,138,221,0.15); }
+        .pwd-wrapper { position: relative; }
+        .pwd-toggle {
+            position: absolute; right: 10px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none;
+            cursor: pointer; color: #888; padding: 0;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            background: #e6f1fb;
+            color: #185fa5;
+            border: 0.5px solid #85b7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.15s;
+        }
+        .btn-login:hover { background: #b5d4f4; }
+        .footer { text-align: center; font-size: 12px; color: #aaa; margin-top: 1.5rem; }
+    </style>
+</h:head>
+
+<h:body>
+<div class="wrapper">
+
+    <div class="logo-box">
+        <div class="logo-icon"><i class="ti ti-language"></i></div>
+        <h1>PDF Translator</h1>
+        <p>Connectez-vous à votre espace</p>
+    </div>
+
+    <div class="card">
+        <h:form id="loginForm">
+
+            <p:messages id="loginMsgs" rendered="#{not empty facesContext.messageList}">
+                <p:message for="loginForm" styleClass="error-box"/>
+            </p:messages>
+
+            <div class="field">
+                <h:outputLabel for="loginInput">
+                    <i class="ti ti-user"></i> Identifiant
+                </h:outputLabel>
+                <h:inputText id="loginInput"
+                             value="#{loginBean.login}"
+                             placeholder="Votre login"
+                             styleClass="ui-inputfield"/>
+            </div>
+
+            <div class="field">
+                <h:outputLabel for="pwdInput">
+                    <i class="ti ti-lock"></i> Mot de passe
+                </h:outputLabel>
+                <div class="pwd-wrapper">
+                    <h:inputSecret id="pwdInput"
+                                   value="#{loginBean.password}"
+                                   placeholder="••••••••"
+                                   styleClass="ui-inputfield"/>
+                </div>
+            </div>
+
+            <p:commandButton value="Se connecter"
+                             icon="ti ti-login"
+                             styleClass="btn-login"
+                             action="#{loginBean.logPersonne}"
+                             update="loginForm:loginMsgs"/>
+        </h:form>
+    </div>
+
+    <p class="footer">FR → EN · Traduction PDF professionnelle</p>
+</div>
+</h:body>
+</html>

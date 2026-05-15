@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>PDF Translator – FR → EN</title>
+    <h:outputStylesheet library="css" name="translator.css"/>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+</h:head>
+
+<h:body>
+
+    <!-- ══ HEADER ══════════════════════════════════════════════════ -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="logo-area">
+                <div style="width:40px;height:40px;
+                            background:linear-gradient(135deg,#6366f1,#8b5cf6);
+                            border-radius:10px;display:flex;
+                            align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="ti ti-file-text" style="font-size:20px;color:#fff;"></i>
+                </div>
+                <div>
+                    <h1 class="app-title">PDF Translator</h1>
+                    <p class="app-subtitle">
+                        Français <span class="arrow">→</span> Anglais
+                    </p>
+                </div>
+            </div>
+            <div class="pipeline-steps">
+                <span class="step">upload</span>
+                <span class="step-arrow">›</span>
+                <span class="step">deepl</span>
+                <span class="step-arrow">›</span>
+                <span class="step">pdf</span>
+                <span class="step-arrow">›</span>
+                <span class="step">export</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ══ FORM ═════════════════════════════════════════════════════ -->
+    <h:form id="mainForm" enctype="multipart/form-data">
+        <div class="main-container">
+
+            <p:messages id="msgs" showSummary="true" showDetail="true"
+                        closable="true" styleClass="msg-panel"/>
+
+            <p:panel styleClass="card upload-card">
+
+                <div class="card-header">
+                    <i class="ti ti-cloud-upload card-icon"
+                       style="font-size:1.5rem;color:#6366f1;"></i>
+                    <h2>1. Importez votre PDF</h2>
+                </div>
+
+                <p:fileUpload id="file"
+                              mode="simple"
+                              skinSimple="true"
+                              value="#{translateBean.file}"
+                              accept="application/pdf,.pdf"
+                              maxFileSize="52428800"
+                              styleClass="upload-component"
+                              label="Choisir un fichier"
+                              style="width:100%;"/>
+
+                <!-- Pipeline tracker -->
+                <div class="pipeline-tracker">
+                    <div class="pipeline-step step-active">
+                        <div class="step-dot"></div>
+                        <span>Import</span>
+                    </div>
+                    <div class="pipeline-connector"></div>
+                    <div class="pipeline-step">
+                        <div class="step-dot"></div>
+                        <span>Traduction</span>
+                    </div>
+                    <div class="pipeline-connector"></div>
+                    <div class="pipeline-step">
+                        <div class="step-dot"></div>
+                        <span>Export</span>
+                    </div>
+                    <div class="pipeline-connector"></div>
+                    <div class="pipeline-step">
+                        <div class="step-dot"></div>
+                        <span>Enregistrement</span>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <p:commandButton
+                        value="Traduire le PDF"
+                        action="#{translateBean.translatePdf}"
+                        update="mainForm"
+                        process="@form"
+                        styleClass="btn-translate">
+                        <i class="ti ti-language"
+                           style="margin-right:6px;font-size:1rem;vertical-align:-2px;"></i>
+                    </p:commandButton>
+                </div>
+
+            </p:panel>
+
+        </div>
+    </h:form>
+
+    <!-- ══ FOOTER ═══════════════════════════════════════════════════ -->
+    <footer class="app-footer">
+        <p>PDF Translator · <strong>DeepL Document API</strong></p>
+    </footer>
+
+</h:body>
+</html>

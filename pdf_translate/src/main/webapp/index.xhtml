@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>PDF Translator – FR → EN</title>
+    <h:outputStylesheet library="css" name="translator.css"/>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+</h:head>
+
+<h:body>
+
+<!-- ═══════════════════════════════ HEADER ════════════════════════════ -->
+<header class="app-header">
+    <div class="header-inner">
+        <div class="logo-area">
+            <div style="width:40px;height:40px;
+                        background:linear-gradient(135deg,#6366f1,#8b5cf6);
+                        border-radius:10px;display:flex;
+                        align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="ti ti-file-text" style="font-size:20px;color:#fff;"></i>
+            </div>
+            <div>
+                <h1 class="app-title">PDF Translator</h1>
+                <p class="app-subtitle">
+                    Français <span class="arrow">→</span> Anglais
+                </p>
+            </div>
+        </div>
+        <div class="pipeline-steps">
+            <span class="step">upload</span>
+            <span class="step-arrow">›</span>
+            <span class="step">deepl</span>
+            <span class="step-arrow">›</span>
+            <span class="step">pdf</span>
+            <span class="step-arrow">›</span>
+            <span class="step">export</span>
+        </div>
+    </div>
+</header>
+
+<!-- ═══════════════════════════════ FORM ══════════════════════════════ -->
+<h:form id="mainForm" enctype="multipart/form-data">
+<div class="main-container">
+
+    <p:messages id="msgs" showSummary="true" showDetail="true"
+                closable="true" styleClass="msg-panel"/>
+
+    <!-- ─────────────────────── UPLOAD ─────────────────────────── -->
+    <p:panel styleClass="card upload-card"
+             rendered="#{not translatorBean.done and not translatorBean.error}">
+
+        <div class="card-header">
+            <i class="ti ti-cloud-upload card-icon"
+               style="font-size:1.5rem;color:#6366f1;"></i>
+            <h2>1. Importez votre PDF</h2>
+        </div>
+
+        <p:fileUpload id="file"
+                      mode="simple"
+                      skinSimple="true"
+                      value="#{translatorBean.uploadedFile}"
+                      accept="application/pdf,.pdf"
+                      maxFileSize="52428800"
+                      styleClass="upload-component"
+                      label="Choisir un fichier"
+                      style="width:100%;"/>
+
+        <!-- Pipeline tracker -->
+        <div class="pipeline-tracker">
+            <div class="pipeline-step step-active">
+                <div class="step-dot"></div>
+                <span>Import</span>
+            </div>
+            <div class="pipeline-connector"></div>
+            <div class="pipeline-step">
+                <div class="step-dot"></div>
+                <span>Traduction</span>
+            </div>
+            <div class="pipeline-connector"></div>
+            <div class="pipeline-step">
+                <div class="step-dot"></div>
+                <span>Export</span>
+            </div>
+            <div class="pipeline-connector"></div>
+            <div class="pipeline-step">
+                <div class="step-dot"></div>
+                <span>Enregistrement</span>
+            </div>
+        </div>
+
+        <div class="action-bar">
+            <p:commandButton
+                value="#{translatorBean.processing ? 'Traitement en cours…' : 'Traduire le PDF'}"
+                action="#{translatorBean.startTranslation}"
+                update="mainForm"
+                process="@form"
+                disabled="#{translatorBean.processing}"
+                styleClass="btn-translate">
+                <i class="ti ti-language"
+                   style="margin-right:6px;font-size:1rem;vertical-align:-2px;"></i>
+            </p:commandButton>
+        </div>
+
+    </p:panel>
+
+    <!-- ─────────────────────── RESULT ─────────────────────────── -->
+    <p:panel styleClass="card result-card"
+             rendered="#{translatorBean.done and not translatorBean.saved}">
+
+        <div class="card-header">
+            <i class="ti ti-device-floppy card-icon"
+               style="font-size:1.5rem;color:#6366f1;"></i>
+            <h2>2. Nommez et enregistrez le PDF traduit</h2>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-value">#{translatorBean.result.pageCount}</span>
+                <span class="stat-label">Pages</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">#{translatorBean.result.wordCount}</span>
+                <span class="stat-label">Mots traduits</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">#{translatorBean.formattedProcessingTime}</span>
+                <span class="stat-label">Temps</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">FR→EN</span>
+                <span class="stat-label">Langue</span>
+            </div>
+        </div>
+
+        <div class="output-filename">
+            <i class="ti ti-file-type-pdf"
+               style="font-size:1.1rem;color:#ef4444;"></i>
+            Fichier source :
+            <strong>#{translatorBean.result.originalFileName}</strong>
+        </div>
+
+        <div class="filename-input-area">
+            <label class="filename-label" for="mainForm:fileNameInput">
+                <i class="ti ti-pencil"
+                   style="font-size:0.9rem;vertical-align:-1px;margin-right:4px;"></i>
+                Nom du fichier traduit à enregistrer
+            </label>
+            <div class="filename-input-row">
+                <p:inputText id="fileNameInput"
+                             value="#{translatorBean.customFileName}"
+                             styleClass="filename-input"
+                             placeholder="ex: rapport_annuel_2024_EN"
+                             required="true"
+                             requiredMessage="Veuillez saisir un nom de fichier."/>
+                <span class="filename-ext">.pdf</span>
+            </div>
+            <small class="filename-hint">
+                <i class="ti ti-info-circle"
+                   style="font-size:0.8rem;vertical-align:-1px;margin-right:3px;"></i>
+                Le fichier sera enregistré dans le répertoire de sortie du serveur.
+            </small>
+        </div>
+
+        <div class="action-bar">
+            <p:commandButton value="Enregistrer le PDF traduit"
+                             action="#{translatorBean.saveTranslation}"
+                             update="mainForm"
+                             process="@form"
+                             styleClass="btn-download">
+                <i class="ti ti-device-floppy"
+                   style="margin-right:6px;font-size:1rem;vertical-align:-2px;"></i>
+            </p:commandButton>
+            <p:commandButton value="Nouveau PDF"
+                             action="#{translatorBean.reset}"
+                             update="mainForm"
+                             process="@this"
+                             styleClass="btn-reset">
+                <i class="ti ti-refresh"
+                   style="margin-right:6px;font-size:1rem;vertical-align:-2px;"></i>
+            </p:commandButton>
+        </div>
+
+    </p:panel>
+
+    <!-- ─────────────────────── SAVED ──────────────────────────── -->
+    <p:panel styleClass="card result-card"
+             rendered="#{translatorBean.saved}">
+
+        <div class="card-header">
+            <i class="ti ti-circle-check card-icon"
+               style="font-size:1.5rem;color:#10b981;"></i>
+            <h2>PDF enregistré avec succès</h2>
+        </div>
+
+        <div class="output-filename">
+            <i class="ti ti-file-type-pdf"
+               style="font-size:1.1rem;color:#ef4444;"></i>
+            Fichier original :
+            <strong>#{translatorBean.result.originalFileName}</strong>
+        </div>
+        <div class="output-filename">
+            <i class="ti ti-world"
+               style="font-size:1.1rem;color:#6366f1;"></i>
+            Fichier traduit :
+            <strong>#{translatorBean.result.translatedFileName}</strong>
+        </div>
+        <div class="output-filename">
+            <i class="ti ti-folder"
+               style="font-size:1.1rem;color:#94a3b8;"></i>
+            Enregistré dans :
+            <code style="font-family:'IBM Plex Mono',monospace;
+                         font-size:0.85rem;color:#6366f1;">
+                #{translatorBean.savedPath}
+            </code>
+        </div>
+
+        <div class="action-bar">
+            <h:outputLink
+                value="#{request.contextPath}/pdf-viewer?file=#{translatorBean.result.translatedFileName}"
+                target="_blank"
+                styleClass="btn-view ui-button ui-widget ui-corner-all">
+                <i class="ti ti-eye" style="margin-right:6px;"></i>
+                Visualiser le PDF traduit
+            </h:outputLink>
+            <p:commandButton value="Traduire un autre PDF"
+                             action="#{translatorBean.reset}"
+                             update="mainForm"
+                             process="@this"
+                             styleClass="btn-reset">
+                <i class="ti ti-refresh"
+                   style="margin-right:6px;font-size:1rem;vertical-align:-2px;"></i>
+            </p:commandButton>
+        </div>
+
+    </p:panel>
+
+    <!-- ─────────────────────── ERROR ──────────────────────────── -->
+    <p:panel styleClass="card error-card"
+             rendered="#{translatorBean.error}">
+
+        <div class="card-header">
+            <i class="ti ti-alert-circle card-icon"
+               style="font-size:1.5rem;color:#ef4444;"></i>
+            <h2>Une erreur est survenue</h2>
+        </div>
+
+        <p class="error-details">#{translatorBean.errorMessage}</p>
+
+        <div class="action-bar">
+            <p:commandButton value="Réessayer"
+                             action="#{translatorBean.reset}"
+                             update="mainForm"
+                             process="@this"
+                             styleClass="btn-reset">
+                <i class="ti ti-rotate"
+                   style="margin-right:6px;font-size:1rem;vertical-align:-2px;"></i>
+            </p:commandButton>
+        </div>
+
+    </p:panel>
+
+</div>
+</h:form>
+
+<!-- ═══════════════════════════════ FOOTER ════════════════════════════ -->
+<footer class="app-footer">
+    <p>PDF Translator · <strong>DeepL Document API</strong></p>
+</footer>
+
+</h:body>
+</html>
